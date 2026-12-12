@@ -1,0 +1,60 @@
+.entry-loader {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #0b0909;
+  transition: opacity var(--entry-reveal-duration) cubic-bezier(.4, 0, .2, 1);
+  animation: entry-loader-expiry 1ms step-end 6s forwards;
+}
+
+.entry-loader[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.entry-loader-mark {
+  position: relative;
+  isolation: isolate;
+  width: clamp(58px, 7vw, 88px);
+}
+
+.entry-loader-mark::before {
+  position: absolute;
+  z-index: -1;
+  inset: -70% -110%;
+  background: radial-gradient(ellipse at center, #ffae536b, #b934202c 43%, transparent 70%);
+  content: "";
+  animation: entry-loader-glow .78s cubic-bezier(.2, .75, .3, 1) both;
+}
+
+.entry-loader-mark img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 12px #ec8c4041);
+}
+
+.entry-loader-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes entry-loader-glow {
+  from { opacity: .14; scale: .7; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes entry-loader-expiry {
+  to { visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-loader-mark::before { animation: none; }
+}

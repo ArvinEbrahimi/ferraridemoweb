@@ -1,0 +1,52 @@
+.masthead {background:#100e0ded}
+.studio {position:relative;padding:0;background:#19121d;--orbit-progress:0}
+.studio-pin {position:relative;isolation:isolate;overflow:clip;background:radial-gradient(ellipse at 68% 48%,#594058 0%,#322338 38%,#19151c 76%)}
+.studio-pin > .wrap {padding-block:clamp(24px,4vh,58px)}
+.studio .garage-heading {margin-bottom:15px}
+.studio .garage-heading h2 {font:500 clamp(45px,5.6vw,90px)/.95 var(--body);letter-spacing:-.075em;margin:12px 0 0}
+.studio .garage-heading .kicker {color:#d8b8cd}
+.studio .garage-heading .body-copy {font-size:14px;color:#d4c6cf}
+.studio .model-select {display:flex;gap:5px;flex-wrap:wrap;background:none;border:0}
+.studio .model-select button {flex:0 0 auto;padding:7px 12px;border:1px solid #e6d3e542;border-radius:30px;font-size:12px;gap:8px}
+.studio .model-select button[aria-pressed=true] {background:#f5ebe9;color:#291c29;border-color:#f5ebe9}
+.studio .garage-stage {height:clamp(290px,49svh,650px);margin-top:5px;background:transparent;border:0}
+.studio .stage-label {top:14px;left:0;color:#dacddc}
+.studio-name {position:absolute;top:3%;left:0;right:0;text-align:center;font:600 clamp(90px,18vw,290px)/1 var(--body);letter-spacing:-.09em;color:transparent;-webkit-text-stroke:1px #e6cce140;white-space:nowrap;animation:plate-caption .5s both}
+.studio .viewer {background:transparent}
+.studio .viewer::before {inset:56% 13% auto;height:22%;transform:rotate(-4deg);background:none;border:1px solid #e3c9e33d;border-radius:50%;mask-image:none}
+.studio .viewer-canvas {z-index:1}
+.studio .viewer-tools {z-index:2;inset:auto 0 8px}
+.studio .viewer-tools > .mono {background:transparent}
+.studio .view-buttons {gap:4px}
+.studio .view-buttons button {border:1px solid #bb9fb15c;border-radius:20px;background:#1f18219c}
+.studio .view-buttons button[aria-pressed=true] {background:#e3d6e1;color:#291725}
+.studio .viewer-close {width:30px;height:30px;right:0;top:10px;font-size:18px}
+.studio .garage-data {border:0;padding:10px 0 0}
+.studio .garage-data h3 {font:500 27px/1 var(--body);letter-spacing:-.06em}
+.studio-track {height:1px;background:#b899ba3b}
+.studio-track i {display:block;width:100%;height:1px;background:#e4bbdd;transform-origin:left;transform:scaleX(calc(.04 + .96 * var(--orbit-progress)))}
+@media (min-height:600px) and (prefers-reduced-motion:no-preference) {
+  .studio {height:220svh}
+  .studio-pin {position:sticky;top:var(--header);min-height:calc(100svh - var(--header));display:grid;align-content:center}
+}
+@media(max-width:650px) {
+  .studio-pin > .wrap {padding-block:18px}
+  .studio .garage-heading h2 {font-size:clamp(39px,10.5vw,60px)}
+  .studio .garage-heading .body-copy {margin-top:10px;max-width:34ch;font-size:12px}
+  .studio .model-select {gap:4px}
+  .studio .model-select button {padding:6px 9px;font-size:11px}
+  .studio .garage-stage {height:clamp(240px,38svh,380px)}
+  .studio .garage-data {gap:10px}
+  .studio .garage-data p {display:none}
+  .studio-name {top:19%;font-size:18vw}
+  .studio .viewer-tools > .mono {display:none}
+  .studio .view-buttons button {padding:7px 8px;font-size:10px}
+}
+@media (max-height:599px), (prefers-reduced-motion:reduce) {
+  .view-buttons .follow-mode {display:none}
+}
+.live-hero .garage-heading h2 {font:600 clamp(56px,8vw,130px)/.82 var(--body);letter-spacing:-.09em;margin-top:12px}
+.live-hero h2 em {color:#e6a5ca;font-style:normal}
+.live-hero .garage-heading {margin-bottom:20px}
+.live-hero .garage-stage {height:clamp(250px,51svh,690px)}
+.live-hero .studio-name {opacity:calc(1 - var(--orbit-progress) * .85)}

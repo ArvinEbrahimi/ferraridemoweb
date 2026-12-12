@@ -1,0 +1,198 @@
+.opening {
+  --opening-height: max(520px, calc(100svh - var(--header)));
+  position: relative;
+  overflow: clip;
+  background: #080605;
+}
+
+.opening-panel {
+  --opening-background: #080605;
+  --opening-shade: #090605eb;
+  --opening-shade-soft: #09060561;
+  --opening-accent: #efcbb0;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: var(--opening-height);
+  overflow: clip;
+  background: var(--opening-background);
+  color: #fff3e7;
+}
+
+.opening-night {
+  --opening-background: #141313;
+  --opening-shade: #111010eb;
+  --opening-shade-soft: #11101061;
+  --opening-accent: #edb6a7;
+}
+
+.opening-night .opening-title { font-size: clamp(4rem, 7.5vw, 9rem); }
+.opening-caption { max-width: 35ch; color: #ddd0c9; font-size: clamp(.85rem, 1.55vw, 1.12rem); }
+.opening-night .opening-action { margin-top: clamp(13px, 3vh, 26px); }
+
+.opening-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 410px);
+  margin-bottom: clamp(14px, 3vh, 26px);
+  border-block: 1px solid #efcbb053;
+  background: linear-gradient(90deg, #160d0b76, #21120d19);
+}
+
+.opening-specs > div {
+  padding: clamp(7px, 1.1vw, 13px);
+}
+.opening-specs > div + div { border-inline-start: 1px solid #efcbb02e; }
+
+.opening-specs dt { color: #eac6b0; font-size: clamp(.65rem, 1vw, .76rem); }
+
+.opening-specs dd {
+  margin-top: 5px;
+  color: #fff1e6;
+  font-size: clamp(1.05rem, 2vw, 1.55rem);
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.opening-specs small { color: #efd0bb; font-size: .53em; font-weight: 500; }
+
+.opening-track {
+  display: flex;
+  transition: transform 840ms cubic-bezier(.65, 0, .22, 1);
+}
+
+.opening[data-frame="1"] .opening-track { transform: translate3d(-100%, 0, 0); }
+.opening-panel { flex: 0 0 100%; min-width: 0; }
+
+.opening-content > * {
+  transition: opacity 460ms ease, transform 540ms cubic-bezier(.2, .65, .25, 1);
+  transition-delay: 360ms;
+}
+
+.opening-content > :nth-child(2) { transition-delay: 425ms; }
+.opening-content > :nth-child(3) { transition-delay: 490ms; }
+.opening-content > :nth-child(4) { transition-delay: 575ms; }
+
+.opening-panel[inert] .opening-content > *,
+.opening[data-changing="true"] .opening-content > * {
+  opacity: 0;
+  transform: translate3d(-22px, 0, 0);
+  transition: opacity 200ms ease, transform 230ms ease;
+}
+
+.opening-panel[inert] .opening-content > * { transform: translate3d(35px, 0, 0); }
+
+.opening-controls {
+  position: absolute;
+  right: 0;
+  bottom: clamp(14px, 4vh, 36px);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline-start: clamp(0px, 2vw, 36px);
+  pointer-events: none;
+}
+
+.opening-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 9px;
+  border: 1px solid #fff3e72e;
+  background: #08060570;
+  color: #dfcdc2;
+  font-size: .72rem;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.opening-controls button span { color: #e4aa8f; }
+.opening-controls button[aria-pressed="true"] { border-color: #f2b29a9e; color: #fff3e7; background: #30130bd9; }
+.opening-controls button:hover { background: #080605e6; }
+
+@media (prefers-reduced-motion: reduce) {
+  .opening-track, .opening-content > * { transition: none; }
+}
+
+.opening-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+}
+
+.opening-panel::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background: linear-gradient(90deg, var(--opening-shade), var(--opening-shade-soft) 28%, transparent 55%);
+  pointer-events: none;
+}
+
+.opening-content { padding-inline-start: clamp(0px, 2vw, 36px); }
+
+.opening-model {
+  color: var(--opening-accent);
+  font-size: .79rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+}
+
+.opening-model span { margin-inline: .5em; color: #c8845c; }
+
+.opening-title {
+  margin: 8px 0 25px -.045em;
+  font: italic 800 clamp(5.5rem, 11vw, 12rem)/.87 var(--display);
+  letter-spacing: -.042em;
+}
+
+.opening-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 27px;
+  min-height: 46px;
+  padding: 9px 16px;
+  border: 1px solid #efcbb064;
+  background: #10090766;
+  color: #fff3e7;
+  font-size: .83rem;
+  font-weight: 600;
+  transition: background-color .2s, color .2s;
+}
+
+.opening-action span { color: #f0ad79; font-size: 1.15rem; }
+.opening-action:hover { background: #fff3e7; color: #301b12; }
+.opening-action:hover span { color: inherit; }
+
+@media (max-width: 860px) {
+  .opening {
+    --opening-height: clamp(440px, 76svh, 670px);
+  }
+
+  .opening-panel { align-items: start; }
+
+  .opening-content { padding-top: clamp(29px, 6svh, 64px); }
+
+  .opening-photo {
+    inset: auto 0 0 auto;
+    width: 146%;
+    max-width: none;
+    height: auto;
+    mask-image: linear-gradient(180deg, transparent, #000 19%);
+  }
+
+  .opening-panel::after {
+    background: linear-gradient(180deg, var(--opening-background) 1%, var(--opening-shade) 24%, transparent 57%, transparent 86%, var(--opening-shade-soft));
+  }
+
+  .opening-title { font-size: clamp(4.25rem, 17vw, 8rem); margin-bottom: 20px; }
+  .opening-night .opening-title { font-size: clamp(3.1rem, 11.4vw, 6rem); }
+}

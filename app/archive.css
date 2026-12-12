@@ -1,0 +1,82 @@
+.archive {
+  display: grid;
+  align-items: center;
+  min-block-size: calc(100svh - var(--header));
+  padding: clamp(44px, 8svh, 96px) var(--gutter);
+  overflow: clip;
+  background:
+    radial-gradient(ellipse at 8% 0%, #601a19 0%, transparent 58%),
+    linear-gradient(155deg, #281417, #100e10 68%);
+  color: #fff3ea;
+}
+
+.archive-content { width: min(100%, 1260px); margin-inline: auto; }
+.archive-heading { margin-block-end: clamp(25px, 5svh, 48px); }
+.archive-heading .kicker { color: #e7afa3; }
+.archive-heading h2 {
+  margin: 10px 0 0;
+  font: 600 clamp(2.9rem, 7.4vw, 7rem)/.95 var(--body);
+  letter-spacing: -.08em;
+}
+
+.archive-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(16px, 2.2vw, 32px);
+  --archive-step: clamp(19px, 2.8vw, 39px);
+}
+
+.archive-card {
+  --archive-offset: 0;
+  --archive-twist: -1.6deg;
+  --archive-phase: 0s;
+  min-width: 0;
+  margin-block-start: calc(var(--archive-step) * var(--archive-offset));
+}
+
+.archive-card:nth-child(2) { --archive-offset: 1; --archive-twist: 1.4deg; --archive-phase: -1.25s; }
+.archive-card:nth-child(3) { --archive-offset: 2; --archive-twist: -1.25deg; --archive-phase: -2.5s; }
+.archive-card:nth-child(4) { --archive-offset: 3; --archive-twist: 1.5deg; --archive-phase: -3.75s; }
+
+.archive-poster {
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  rotate: var(--archive-twist);
+  border: 1px solid #fff3ea24;
+  border-radius: 6px;
+  background: #291a1b;
+  box-shadow: 0 14px 26px #0e080a57;
+}
+
+.archive-poster img { width: 100%; height: 100%; object-fit: cover; }
+.archive-caption { margin-block-start: 14px; }
+.archive-caption h3 {
+  font: 600 clamp(1.05rem, 2vw, 1.9rem)/1.07 var(--body);
+  letter-spacing: -.045em;
+}
+
+.archive-caption p { margin-block-start: 7px; color: #efb7a9; font-size: .68rem; line-height: 1.45; }
+.archive-caption span { margin-inline-start: .45rem; color: #dac2ba; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .archive-card[data-in-view] .archive-poster {
+    animation: archive-drift 6.4s ease-in-out var(--archive-phase) infinite;
+  }
+}
+
+@keyframes archive-drift {
+  0%, 100% { translate: 0 0; rotate: var(--archive-twist); }
+  50% { translate: 0 -7px; rotate: calc(var(--archive-twist) + .6deg); }
+}
+
+@media (max-width: 850px) {
+  .archive-content { max-width: 660px; }
+  .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); --archive-step: 19px; }
+  .archive-card:nth-child(3) { --archive-offset: 0; }
+  .archive-card:nth-child(4) { --archive-offset: 1; }
+}
+
+@media (max-width: 420px) {
+  .archive-caption span { display: block; margin-inline-start: 0; }
+}

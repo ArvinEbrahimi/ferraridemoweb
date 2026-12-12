@@ -1,0 +1,115 @@
+.ignition-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 235px) 57px minmax(0, 235px);
+  justify-content: center;
+  align-items: center;
+  width: min(100% - 24px, 550px);
+  height: 100%;
+  margin-inline: auto;
+  isolation: isolate;
+}
+
+.ignition-shield {
+  grid-column: 2;
+  grid-row: 1;
+  z-index: 1;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 54px;
+  border: 1px solid #87645182;
+  border-radius: 100%;
+  background: radial-gradient(ellipse at 50% 30%, #2d2117, #100c0b 75%);
+  box-shadow: 0 0 20px #de551827, inset 0 0 8px #fcba5d19;
+  animation: shield-arrive 470ms cubic-bezier(.2,.75,.2,1) both;
+}
+
+.ignition-shield img {
+  width: auto;
+  height: 35px;
+  filter: drop-shadow(0 1px 5px #f7a6285c);
+}
+
+.ignition-wing {
+  --closed: inset(-8px 0 -8px 100%);
+  position: relative;
+  isolation: isolate;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  min-height: 39px;
+  border-radius: 999px;
+  animation: tube-extend 710ms cubic-bezier(.2,.75,.2,1) 460ms both;
+}
+
+.ignition-wing-left { grid-column: 1; margin-inline-end: -10px; padding-inline-end: 10px; }
+.ignition-wing-right {
+  --closed: inset(-8px 100% -8px 0);
+  grid-column: 3;
+  margin-inline-start: -10px;
+  padding-inline-start: 10px;
+}
+
+.ignition-wing::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  border: 1px solid #de6e46;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #281510, #0e0a09 53%, #1b0e0a);
+  box-shadow: 0 0 8px #fc56294d, inset 0 1px 5px #ff966852, inset 0 -1px 4px #d7422b67;
+}
+
+.ignition-wing a {
+  display: grid;
+  place-items: center;
+  min-height: 35px;
+  border-radius: inherit;
+  color: #e6cfc4;
+  font-size: .79rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color .2s, color .2s;
+  animation: tube-label 320ms ease-out 900ms both;
+}
+
+.ignition-wing a + a { animation-delay: 970ms; }
+.ignition-wing-left a:first-child { animation-delay: 970ms; }
+.ignition-wing-left a:last-child { animation-delay: 900ms; }
+.ignition-wing a:hover,
+.ignition-wing a[aria-current] { background: #fa7c5021; color: #fff3e8; }
+.ignition-wing a:focus-visible { outline-offset: -3px; }
+
+.ignition-nav:focus-within .ignition-shield,
+.ignition-nav:focus-within .ignition-wing,
+.ignition-nav:focus-within .ignition-wing a { animation: none; }
+
+@keyframes shield-arrive {
+  from { opacity: 0; transform: translateY(-13px) scale(.8); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes tube-extend {
+  from { clip-path: var(--closed); }
+  to { clip-path: inset(-8px -8px); }
+}
+
+@keyframes tube-label {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 620px) {
+  .ignition-nav { grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr); }
+  .ignition-shield { width: 43px; height: 47px; }
+  .ignition-shield img { height: 30px; }
+  .ignition-wing { min-height: 35px; }
+  .ignition-wing a { min-height: 33px; font-size: clamp(.63rem, 2.7vw, .76rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ignition-shield, .ignition-wing, .ignition-wing a { animation: none; }
+}
