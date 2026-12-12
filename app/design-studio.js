@@ -30,7 +30,7 @@ export default function DesignStudio() {
     const root = section.current;
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.intersectionRatio >= .18) root.setAttribute("data-arrived", "");
-      else if (!entry.isIntersecting && entry.boundingClientRect.top > 0) root.removeAttribute("data-arrived");
+      else if (!entry.isIntersecting) root.removeAttribute("data-arrived");
     }, { threshold: [0, .18] });
     root.setAttribute("data-arrival-ready", "");
     observer.observe(root);

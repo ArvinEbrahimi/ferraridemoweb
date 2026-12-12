@@ -19,19 +19,32 @@ export default function Race() {
     let touchStart;
     let capturedTouch = false;
     const clamp = (value) => Math.min(1, Math.max(0, value));
+
+    function restoreOnReturn(event) {
+      window.clearTimeout(exitTimer);
+      root.removeAttribute("data-car-exiting");
+      lastCapturedWheel = -Infinity;
+      carArrivalUntil = 0;
+      if (event.detail?.entering) {
+        root.setAttribute("data-text-visible", "");
+        root.setAttribute("data-car-visible", "");
+      }
+    }
+
     function update() {
       frame = 0;
       const bounds = root.getBoundingClientRect();
       const height = pinned.offsetHeight;
       const top = parseFloat(getComputedStyle(pinned).top) || 0;
       const progress = clamp((top - bounds.top) / Math.max(1, bounds.height - height));
-      if (bounds.top > top + 32) {
+      if (bounds.top >= window.innerHeight) {
         root.removeAttribute("data-text-visible");
         root.removeAttribute("data-car-visible");
         root.removeAttribute("data-car-exiting");
         carArrivalUntil = 0;
         window.clearTimeout(exitTimer);
       }
+      if (bounds.bottom <= top) root.removeAttribute("data-car-exiting");
       if (progress >= .045) root.setAttribute("data-text-visible", "");
       if (progress >= .33) root.setAttribute("data-car-visible", "");
     }
@@ -60,7 +73,7 @@ export default function Race() {
     }
 
     function onWheel(event) {
-      if (event.defaultPrevented || !event.cancelable || event.ctrlKey ||
+      if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.deltaY <= 0 ||
           Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       const now = performance.now();
       if (now - lastCapturedWheel < 140 || (event.deltaY > 0 && advance())) {
@@ -93,6 +106,7 @@ export default function Race() {
     window.addEventListener("resize", schedule);
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKey);
+    root.addEventListener("section-back", restoreOnReturn);
     root.addEventListener("touchstart", startTouch, { passive: true });
     root.addEventListener("touchmove", moveTouch, { passive: false });
     update();
@@ -103,6 +117,7 @@ export default function Race() {
       window.removeEventListener("resize", schedule);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
+      root.removeEventListener("section-back", restoreOnReturn);
       root.removeEventListener("touchstart", startTouch);
       root.removeEventListener("touchmove", moveTouch);
     };

@@ -32,14 +32,22 @@ export default function Performance() {
       root.dataset.carPhase = value;
     }
 
+    function restoreOnReturn(event) {
+      lastWheel = -Infinity;
+      if (!event.detail?.entering && phase !== "exiting") return;
+      window.clearTimeout(timer);
+      setPhase("shown");
+    }
+
     function syncPosition() {
       if (!motion.matches) return;
       const { top, bottom } = root.getBoundingClientRect();
       const offset = header();
-      if (top > offset + 32 || bottom < offset) {
+      if (top >= window.innerHeight) {
         window.clearTimeout(timer);
         setPhase("waiting");
-      } else if (phase === "waiting" && top < offset - 32) {
+      } else if (bottom <= offset || (phase === "waiting" && top < offset - 32)) {
+        window.clearTimeout(timer);
         setPhase("shown");
       }
     }
@@ -61,7 +69,7 @@ export default function Performance() {
     }
 
     function onWheel(event) {
-      if (event.defaultPrevented || !event.cancelable || event.ctrlKey ||
+      if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.deltaY <= 0 ||
           Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       const now = performance.now();
       if (now - lastWheel < 140 || (event.deltaY > 0 && advance())) {
@@ -95,6 +103,7 @@ export default function Performance() {
     window.addEventListener("scroll", syncPosition, { passive: true });
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKey);
+    root.addEventListener("section-back", restoreOnReturn);
     root.addEventListener("touchstart", startTouch, { passive: true });
     root.addEventListener("touchmove", moveTouch, { passive: false });
     return () => {
@@ -102,6 +111,7 @@ export default function Performance() {
       window.removeEventListener("scroll", syncPosition);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
+      root.removeEventListener("section-back", restoreOnReturn);
       root.removeEventListener("touchstart", startTouch);
       root.removeEventListener("touchmove", moveTouch);
     };

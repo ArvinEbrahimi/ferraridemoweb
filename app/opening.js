@@ -45,7 +45,8 @@ export default function Opening() {
     }
 
     function wheel(event) {
-      if (event.ctrlKey || !event.cancelable || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      if (event.defaultPrevented || event.ctrlKey || !event.cancelable || !event.deltaY ||
+          Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       const now = performance.now();
       // Keep the remaining trackpad momentum in the gesture that changed the slide.
       if (now - wheelGestureAt.current < 140 || advance(event.deltaY)) {

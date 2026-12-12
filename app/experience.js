@@ -53,14 +53,15 @@ export default function Experience() {
         }
       }
     }, { threshold: 0.12 });
+    const header = parseFloat(getComputedStyle(root).getPropertyValue("--header")) || 0;
     const heritageArrival = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (entry.intersectionRatio >= .08) entry.target.setAttribute("data-arrived", "");
-        else if (entry.boundingClientRect.top >= (entry.rootBounds?.bottom ?? window.innerHeight)) {
+        else if (entry.intersectionRatio < .001) {
           entry.target.removeAttribute("data-arrived");
         }
       }
-    }, { threshold: [0, .08] });
+    }, { rootMargin: `-${header}px 0px 0px`, threshold: [.001, .08] });
     root.setAttribute("data-reveal-ready", "");
     for (const frame of heritageFrames) heritageArrival.observe(frame);
     for (const id of ["top", "racing", "performance", "design", "aperta", "archive"]) observer.observe(document.getElementById(id));

@@ -9,10 +9,11 @@ export function bindSectionNavigation(main) {
 
   const scrollport = document.documentElement;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let settling = false;
+  let settling;
   let settlingTimer;
   let departure;
   let lastCapturedWheel = -Infinity;
+  let wheelDirection = 0;
   let touchStart;
   let capturedTouch = false;
 
@@ -23,14 +24,14 @@ export function bindSectionNavigation(main) {
 
   function finish() {
     if (!settling) return;
-    settling = false;
+    settling = undefined;
     window.clearTimeout(settlingTimer);
     cancelDeparture();
   }
 
-  function scrollTo(section) {
-    settling = !reducedMotion.matches;
-    section.scrollIntoView({ block: "start", behavior: settling ? "smooth" : "instant" });
+  function scrollTo(section, direction, block = "start") {
+    if (!reducedMotion.matches) settling = { direction, section, block };
+    section.scrollIntoView({ block, behavior: settling ? "smooth" : "instant" });
     if (settling) settlingTimer = window.setTimeout(finish, 1200);
     else cancelDeparture();
   }
@@ -48,58 +49,76 @@ export function bindSectionNavigation(main) {
 
     const { top, bottom } = section.getBoundingClientRect();
     if (top > header + boundaryAllowance || bottom <= header + 1) cancelDeparture();
-    else scrollTo(next);
+    else scrollTo(next, 1);
   }
 
-  function advance(distance) {
-    if (settling || departure) return true;
-
+  function advance(direction, distance) {
+    if (settling?.direction === direction || (departure && direction > 0)) return true;
+    if (settling) {
+      window.scrollTo({ top: window.scrollY, behavior: "instant" });
+      finish();
+    }
+    if (departure) cancelDeparture();
     const header = parseFloat(getComputedStyle(scrollport).scrollPaddingTop) || 0;
     const viewportHeight = scrollport.clientHeight;
-    for (let index = firstSection; index < sections.length - 1; index++) {
-      const { top, bottom } = sections[index].getBoundingClientRect();
-      if (top > header + boundaryAllowance || bottom <= header + 1) continue;
+    const index = sections.findIndex((section) => section.getBoundingClientRect().bottom > header + 1);
+    const current = sections[index];
+    const next = sections[index + direction];
+    if (!current || !next) return false;
+    const { top, bottom } = current.getBoundingClientRect();
+    const allowance = Math.max(boundaryAllowance, distance);
+    if (top > header + boundaryAllowance) return false;
 
-      // Keep reading and the Archive's horizontal travel available inside taller sections.
-      if (bottom > viewportHeight + Math.max(boundaryAllowance, distance)) return false;
-
-      const current = sections[index];
-      const next = sections[index + 1];
+    if (direction < 0) {
+      // Let the reader reach the top of a tall panel before handing off to its predecessor.
+      if (top < header - allowance) return false;
+      current.dispatchEvent(new Event("section-back"));
+      next.dispatchEvent(new CustomEvent("section-back", { detail: { entering: true } }));
+      const stagedRace = next.id === "racing" &&
+        window.matchMedia("(min-height: 540px) and (prefers-reduced-motion: no-preference)").matches;
+      const block = !stagedRace && next.offsetHeight > viewportHeight - header + boundaryAllowance ? "end" : "start";
+      scrollTo(next, direction, block);
+    } else {
+      if (index < firstSection || bottom > viewportHeight + allowance) return false;
       const car = current.querySelector("[data-scroll-exit]");
       if (car && !reducedMotion.matches) void depart(current, car, next, header);
-      else scrollTo(next);
-      return true;
+      else scrollTo(next, direction);
     }
-    return false;
+    return true;
+  }
+
+  function onScrollEnd() {
+    if (!settling) return;
+    const expected = settling.block === "start"
+      ? parseFloat(getComputedStyle(scrollport).scrollPaddingTop) || 0
+      : scrollport.clientHeight;
+    const { top, bottom } = settling.section.getBoundingClientRect();
+    if (Math.abs((settling.block === "start" ? top : bottom) - expected) < 3) finish();
   }
 
   function onWheel(event) {
     if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.shiftKey ||
         !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-    if (event.deltaY < 0) {
-      finish();
-      cancelDeparture();
-      lastCapturedWheel = -Infinity;
-      return;
-    }
-
     const now = performance.now();
+    const direction = Math.sign(event.deltaY);
     const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scrollport.clientHeight : 1;
-    if (now - lastCapturedWheel < wheelGestureGap || advance(event.deltaY * scale)) {
+    if ((direction === wheelDirection && now - lastCapturedWheel < wheelGestureGap) ||
+        advance(direction, Math.abs(event.deltaY) * scale)) {
       event.preventDefault();
       lastCapturedWheel = now;
+      wheelDirection = direction;
     }
   }
 
   function onKey(event) {
-    if (event.defaultPrevented || event.repeat || event.shiftKey || event.altKey || event.ctrlKey ||
+    if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey ||
         event.metaKey || event.target.closest("input, textarea, select, [contenteditable]") ||
         (event.key === " " && event.target.closest("a, button"))) return;
 
-    if (["ArrowDown", "PageDown", " "].includes(event.key) &&
-        advance(event.key === "ArrowDown" ? 40 : scrollport.clientHeight * .85)) {
-      event.preventDefault();
-    }
+    if (!["ArrowDown", "PageDown", "ArrowUp", "PageUp", " "].includes(event.key)) return;
+    const direction = ["ArrowUp", "PageUp"].includes(event.key) || event.shiftKey ? -1 : 1;
+    const distance = event.key.startsWith("Arrow") ? 40 : scrollport.clientHeight * .85;
+    if (advance(direction, distance)) event.preventDefault();
   }
 
   function startTouch(event) {
@@ -111,25 +130,27 @@ export function bindSectionNavigation(main) {
     if (event.defaultPrevented || !event.cancelable || !touchStart || event.touches.length !== 1) return;
     const { clientX, clientY } = event.touches[0];
     const distance = touchStart.clientY - clientY;
-    if (capturedTouch || (distance > 6 && distance > Math.abs(touchStart.clientX - clientX) && advance(distance))) {
+    const absolute = Math.abs(distance);
+    if (capturedTouch || (absolute > 6 && absolute > Math.abs(touchStart.clientX - clientX) &&
+        advance(Math.sign(distance), absolute))) {
       event.preventDefault();
       capturedTouch = true;
     }
   }
 
-  window.addEventListener("wheel", onWheel, { passive: false });
-  window.addEventListener("keydown", onKey);
+  window.addEventListener("wheel", onWheel, { passive: false, capture: true });
+  window.addEventListener("keydown", onKey, true);
   window.addEventListener("hashchange", cancelDeparture);
-  document.addEventListener("scrollend", finish);
+  document.addEventListener("scrollend", onScrollEnd);
   main.addEventListener("touchstart", startTouch, { passive: true });
   main.addEventListener("touchmove", moveTouch, { passive: false });
   return () => {
     finish();
     cancelDeparture();
-    window.removeEventListener("wheel", onWheel);
-    window.removeEventListener("keydown", onKey);
+    window.removeEventListener("wheel", onWheel, true);
+    window.removeEventListener("keydown", onKey, true);
     window.removeEventListener("hashchange", cancelDeparture);
-    document.removeEventListener("scrollend", finish);
+    document.removeEventListener("scrollend", onScrollEnd);
     main.removeEventListener("touchstart", startTouch);
     main.removeEventListener("touchmove", moveTouch);
   };
