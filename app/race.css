@@ -81,43 +81,54 @@
 .race :focus-visible { outline-color: #fff7ef; }
 
 .race-livery {
+  --race-signature-space: clamp(32px, 9cqh, 64px);
   position: absolute;
-  display: grid;
-  align-items: center;
-  justify-items: center;
-  inset: 8% 2.5% 3% 43%;
+  inset: 8% 3.5% 4.5% 43%;
+  container-type: size;
   pointer-events: none;
 }
 
 .race-number {
   position: absolute;
-  right: -7%;
-  bottom: 23%;
+  top: 61%;
+  left: 62%;
   color: #fff1dc;
-  font: 800 clamp(51px, 9.1vw, 155px)/.85 var(--body);
+  font: 800 clamp(28px, min(15cqw, 19cqh), 142px)/.85 var(--body);
   letter-spacing: -.075em;
   white-space: nowrap;
-  transform: rotate(-35deg);
-  transform-origin: center;
+  translate: -50% -50%;
+  rotate: -34deg;
 }
 
 .race-car {
-  position: relative;
-  width: 82%;
-  height: 83%;
+  position: absolute;
+  top: 0;
+  left: 8%;
+  width: 84%;
+  height: calc(100% - var(--race-signature-space));
   object-fit: contain;
-  transform: translate(3%, -7%);
   filter: drop-shadow(-18px 23px 10px #450d0899) drop-shadow(-29px 35px 20px #570e0780);
 }
 
 .race-driver {
   position: absolute;
-  right: 3%;
-  bottom: 16%;
-  color: #33130d;
-  font: italic 600 clamp(24px, 4.1vw, 70px)/1 Georgia, serif;
-  letter-spacing: -.085em;
-  transform: rotate(-17deg);
+  right: 2%;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.8cqw, 22px);
+  color: #fff1dc;
+  font: italic 600 clamp(18px, 4cqw, 49px)/1.12 Georgia, serif;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+
+.race-driver::before {
+  content: "";
+  width: clamp(17px, 6cqw, 72px);
+  height: 1px;
+  background: currentColor;
+  opacity: .68;
 }
 
 @media (min-height: 540px) and (prefers-reduced-motion: no-preference) {
@@ -160,7 +171,6 @@
   .race-copy { align-self: start; width: auto; margin: clamp(75px, 15vh, 115px) 7% 0; }
   .race-copy h2 { margin-bottom: 10px; }
   .race-action { min-height: 39px; min-width: 150px; }
-  .race-livery { inset: 47% 3% 1%; }
-  .race-number { right: 1%; bottom: 23%; font-size: clamp(40px, 11vw, 72px); }
-  .race-driver { bottom: 14%; }
+  .race-livery { inset: 47% 5% 4%; }
+  .race-number { top: 56%; left: 57%; }
 }
