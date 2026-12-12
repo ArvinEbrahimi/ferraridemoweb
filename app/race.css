@@ -145,22 +145,24 @@
   .race-copy > :nth-child(2) { --line-delay: 80ms; }
   .race-copy > :nth-child(3) { --line-delay: 160ms; }
   .race-copy > :nth-child(4) { --line-delay: 240ms; }
-  .race-livery { opacity: 0; }
-  .race[data-car-visible] .race-livery {
+  .race-number, .race-driver, .race-car { opacity: 0; }
+  .race-number, .race-driver { transition: opacity 480ms ease-out; }
+  .race[data-text-visible] :is(.race-number, .race-driver) { opacity: 1; }
+  .race[data-car-visible] .race-car {
     opacity: 1;
     animation: race-car-arrival var(--race-car-duration) cubic-bezier(.16,.76,.25,1) both;
   }
-  .race[data-car-exiting] .race-livery {
+  .race[data-car-exiting] .race-car {
     animation: race-car-departure var(--race-car-duration) cubic-bezier(.55,.08,.82,.36) both;
   }
   @keyframes race-car-arrival {
-    from { opacity: 0; translate: 37vw -18vh; }
+    from { opacity: 0; translate: -57vmax 58vmax; }
     to { opacity: 1; translate: 0 0; }
   }
   @keyframes race-car-departure {
     from { opacity: 1; translate: 0 0; }
     70% { opacity: 1; }
-    to { opacity: 0; translate: -76vw 55vh; }
+    to { opacity: 0; translate: 57vmax -58vmax; }
   }
 }
 
